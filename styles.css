@@ -643,6 +643,8 @@ button.info-wifi-btn {
   -webkit-overflow-scrolling: touch;
   text-align: center;
   background: rgb(var(--bg) / 0.96);
+  /* Covers the edges while Safari bounces back from pinch-zooming out */
+  box-shadow: 0 0 0 100vmax rgb(var(--bg) / 0.96);
   opacity: 1;
   transition: opacity 0.35s ease-out;
 }
