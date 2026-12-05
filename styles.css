@@ -1581,8 +1581,10 @@ input[type="checkbox"] {
 .settings-group[hidden] + .section-divider {
   display: none;
 }
+/* Just wide enough for the longest option ("Gesamte Spule"): its text plus
+   Safari's padding and arrows. Scales with the font size on narrow screens. */
 #lts-settings select {
-  width: min(135px, 100%);
+  width: min(calc(6.9em + 34px), 100%);
   border: 1px solid #d1d5db;
   color: #000;
 }
