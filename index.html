@@ -9,54 +9,20 @@
   <link rel="icon" type="image/png" href="/LogoFavicon.png" />
 
   <link rel="stylesheet" href="styles.css" />
-  <style>
-    @media (max-width: 450px) {
-      #browserNotSupportedOverlay .not-sup-desc {
-        font-size: 1.15rem !important;
-      }
-      #browserNotSupportedOverlay .not-sup-actions {
-        flex-direction: column !important;
-        align-items: stretch !important;
-        width: max-content !important;
-        max-width: 100% !important;
-        margin-left: auto !important;
-        margin-right: auto !important;
-      }
-      #browserNotSupportedOverlay .not-sup-actions > a,
-      #browserNotSupportedOverlay .not-sup-actions > button {
-        width: 100% !important;
-      }
-      /* On narrow screens: show Download button first, then Have A Look */
-      #browserNotSupportedOverlay .not-sup-actions > a {
-        order: 1;
-      }
-      #browserNotSupportedOverlay .not-sup-actions > button {
-        order: 2;
-      }
-      /* On narrow screens: show only "Not Supported" */
-      #browserNotSupportedOverlay .not-sup-title-browser {
-        display: none;
-      }
-      #browserNotSupportedOverlay .not-sup-title-main {
-        display: inline;
-      }
-    }
-  </style>
 </head>
 <body>
   <div id="pageRoot" style="position:relative;">
     <div id="pageFadeOverlay" style="position:fixed; inset:0; background:rgb(var(--bg)); z-index:9999; opacity:1; transition:opacity 0.35s ease-out;"></div>
-    <div id="browserNotSupportedOverlay" style="position:fixed; inset:0; background:rgb(var(--bg) / 0.96); z-index:9998; display:none; opacity:1; transition:opacity 0.35s ease-out; flex-direction:column; align-items:center; justify-content:flex-start; text-align:center; box-sizing:border-box; padding:18px 35px 28px 35px; overflow:auto; -webkit-overflow-scrolling:touch;">
-      <div style="max-width:560px; width:100%; margin-top:auto; margin-bottom:auto;">
-        <img src="Logo.png" alt="Not supported" style="width:86px; height:86px; margin:0 auto 22px auto; display:block;" />
-        <h1 style="margin:0 0 12px 0;"><span class="not-sup-title-browser">Browser</span> <span class="not-sup-title-main">Not Supported</span></h1>
-        <div class="not-sup-desc" style="font-size:1.2rem; line-height:1.35; color:rgb(var(--text)); opacity:0.65; max-width:480px; margin:0 auto;">
-          To connect to your Respooler, use a compatible browser like Chrome or Edge on desktop and Android. You can also download the app for iOS or Android.
-        </div>
-        <div class="not-sup-actions" style="display:flex; flex-direction:row; gap:12px; margin-top:22px; align-items:center; justify-content:center; width:100%; flex-wrap:wrap;">
-          <button id="notSupHaveLookBtn" class="lts-btn" type="button" style="width:auto; padding:10px 20px; height:auto; min-height:0; line-height:1.2;">Have A Look</button>
-          <a id="notSupIosLink" class="lts-btn" href="https://apps.apple.com/app/lts-control/id6742149969" target="_blank" rel="noopener" style="width:auto; padding:10px 20px; height:auto; min-height:0; line-height:1.2; text-decoration:none; background:#0E7AFE; border-color:#0E7AFE; color:#fff;">Download iOS App</a>
-          <a id="notSupAndroidLink" class="lts-btn" href="https://play.google.com/store/apps/details?id=de.ltsdesign.ltscontrol" target="_blank" rel="noopener" style="width:auto; padding:10px 20px; height:auto; min-height:0; line-height:1.2; text-decoration:none; background:#0E7AFE; border-color:#0E7AFE; color:#fff;">Download Android App</a>
+    <div id="browserNotSupportedOverlay">
+      <div class="not-sup-box">
+        <img src="Logo.png" alt="LTS Design" class="not-sup-logo" />
+        <h1 class="not-sup-title"><span class="not-sup-title-browser">Browser </span>Not Supported</h1>
+        <p class="not-sup-desc">
+          To connect to your Respooler, use a compatible browser like Chrome or Edge on desktop and Android. You can also use the app for <a href="https://apps.apple.com/app/lts-control/id6742149969" target="_blank" rel="noopener">iOS</a> or <a href="https://play.google.com/store/apps/details?id=de.ltsdesign.ltscontrol" target="_blank" rel="noopener">Android</a>.
+        </p>
+        <div class="not-sup-actions">
+          <a id="notSupStoreLink" class="lts-btn" target="_blank" rel="noopener" hidden>Download App</a>
+          <button id="notSupHaveLookBtn" class="lts-btn" type="button">Have a Look</button>
         </div>
       </div>
     </div>
@@ -502,12 +468,18 @@
         const hasWebBluetooth = ("bluetooth" in navigator);
         const isSecure = !!window.isSecureContext;
         if (notSup && (!hasWebBluetooth || !isSecure)) {
-          // On phones, only offer the app for that platform. Desktop shows both.
+          // On phones and tablets, offer the app for that platform as a button.
+          // Desktop only gets the links in the text.
           const ua = navigator.userAgent;
           const isAndroid = /Android/i.test(ua);
           const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-          if (isAndroid) document.getElementById("notSupIosLink")?.remove();
-          if (isIOS) document.getElementById("notSupAndroidLink")?.remove();
+          const store = document.getElementById("notSupStoreLink");
+          if (store && (isIOS || isAndroid)) {
+            store.href = isIOS
+              ? "https://apps.apple.com/app/lts-control/id6742149969"
+              : "https://play.google.com/store/apps/details?id=de.ltsdesign.ltscontrol";
+            store.hidden = false;
+          }
 
           setNoScroll(true);
           notSup.style.display = "flex";

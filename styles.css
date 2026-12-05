@@ -629,6 +629,94 @@ button.info-wifi-btn {
   cursor: not-allowed;
 }
 
+/* Browser not supported overlay */
+#browserNotSupportedOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 18px 35px 28px;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  text-align: center;
+  background: rgb(var(--bg) / 0.96);
+  opacity: 1;
+  transition: opacity 0.35s ease-out;
+}
+#browserNotSupportedOverlay .not-sup-box {
+  width: 100%;
+  max-width: 560px;
+  margin: auto 0;
+}
+#browserNotSupportedOverlay .not-sup-logo {
+  display: block;
+  width: 86px;
+  height: 86px;
+  margin: 0 auto 22px;
+}
+#browserNotSupportedOverlay .not-sup-title {
+  margin: 0 0 12px;
+}
+#browserNotSupportedOverlay .not-sup-desc {
+  max-width: 480px;
+  margin: 0 auto;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  color: rgb(var(--text));
+  opacity: 0.65;
+}
+#browserNotSupportedOverlay .not-sup-desc a,
+#browserNotSupportedOverlay .not-sup-desc a:visited,
+#browserNotSupportedOverlay .not-sup-desc a:hover,
+#browserNotSupportedOverlay .not-sup-desc a:active {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#browserNotSupportedOverlay .not-sup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 22px;
+}
+#browserNotSupportedOverlay .not-sup-actions > .lts-btn {
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 10px 20px;
+  line-height: 1.2;
+  text-decoration: none;
+}
+#notSupStoreLink {
+  background: #0E7AFE;
+}
+#notSupStoreLink[hidden] {
+  display: none;
+}
+@media (max-width: 450px) {
+  #browserNotSupportedOverlay .not-sup-desc {
+    font-size: 1.15rem;
+  }
+  #browserNotSupportedOverlay .not-sup-actions {
+    flex-direction: column;
+    width: max-content;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  #browserNotSupportedOverlay .not-sup-actions > .lts-btn {
+    width: 100%;
+  }
+  /* Only "Not Supported" fits on one line */
+  #browserNotSupportedOverlay .not-sup-title-browser {
+    display: none;
+  }
+}
+
 /* Spezifische Farben für Control-Buttons (Block A) */
 #wbConnect, #wbConnect:hover, #wbConnect:active, #wbConnect[disabled] {
   background:#1a1a1a !important;   /* black in light mode */
