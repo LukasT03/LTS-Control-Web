@@ -57,6 +57,7 @@
     const code = (s && s.statusCode) ? String(s.statusCode).toUpperCase() : null;
     const txt  = (s && s.statusText) || null;
     const byFlags = s?.run ? {t:'Running…', c:'rgb(52,199,89)'} : (s && s.connected ? {t:'Connected', c:'rgb(52,199,89)'} : {t:'Not Connected', c:''});
+    // Texts are English keys (also those from webble-manager) and are translated by the caller.
     if(!code) return { text: txt || byFlags.t, color: byFlags.c };
     switch(code){
       case 'R': return { text: txt || 'Running…',   color:'rgb(52,199,89)' };
@@ -70,20 +71,28 @@
     }
   }
 
+  // The start button toggles between Start and Pause; its action is kept in
+  // data-action so it does not depend on the (translated) label.
+  function setStartLabel(isRunning){
+    if (!ui.start) return;
+    ui.start.dataset.action = isRunning ? 'pause' : 'start';
+    ui.start.textContent = isRunning ? t('Pause') : t('Start');
+  }
+
   function setConnected(on, justConnected){
     if (!ui.start || !ui.stop) return;
 
     ui.stop.disabled  = !on;
     ui.start.disabled = !on;
-    if (ui.connect) ui.connect.textContent = on ? 'Disconnect' : 'Connect Respooler';
-    if (!on) { ui.start.textContent = 'Start'; }
+    if (ui.connect) ui.connect.textContent = on ? t('Disconnect') : t('Connect Respooler');
+    if (!on) { setStartLabel(false); }
     if(on && justConnected){
       statusHoldUntil = Date.now() + 1500;
     }
     // Do not force a generic "Connected" label on connect.
     // The real status (e.g. Idle/Running/Updating) is rendered from the next status payload.
     if (ui.statusText && !on) {
-      setStatusTextAnimated('Not Connected', '');
+      setStatusTextAnimated(t('Not Connected'), '');
     }
     if(!on && ui.progBar){ ui.progBar.style.width = '0%'; }
     if(!on && ui.progPct){ ui.progPct.textContent = '0 %'; }
@@ -106,8 +115,7 @@
 
     if (ui.start) {
       ui.start.addEventListener('click', () => {
-        const label = (ui.start.textContent || '').trim();
-        if (label === 'Pause') {
+        if (ui.start.dataset.action === 'pause') {
           window.webble.pause();
         } else {
           window.webble.start();
@@ -132,7 +140,7 @@
       if (ui.stop)  ui.stop.disabled  = !isConn || isUpdating;
 
       const isRunning = (String(s.statusCode || s.code || '').toUpperCase() === 'R') || !!s.run;
-      if (ui.start) ui.start.textContent = isRunning ? 'Pause' : 'Start';
+      setStartLabel(isRunning);
 
       if (ui.progBar) {
         const p = Math.max(0, Math.min(100, Number(s.progress ?? s.PROG ?? 0)));
@@ -168,7 +176,7 @@
 
       if (ui.statusText) {
         const vis = statusVisual({ ...s, connected: isConn });
-        setStatusTextAnimated(vis.text, '');
+        setStatusTextAnimated(t(vis.text), '');
       }
     });
 
@@ -184,7 +192,7 @@
       }
 
       const isRunningInit = (String(st.statusCode || '').toUpperCase() === 'R') || !!st.run;
-      if (ui.start) ui.start.textContent = isRunningInit ? 'Pause' : 'Start';
+      setStartLabel(isRunningInit);
 
       const isUpdatingInit = (String(st.statusCode || '').toUpperCase() === 'U') || !!st.updating;
       if (ui.start) ui.start.disabled = !window.webble.getState?.().connected || isUpdatingInit || (!!st.useFil && !st.hasFilament);
@@ -199,7 +207,7 @@
       if(ui.statusText){
         const stc = window.webble.getState?.() || {};
         const vis = statusVisual(stc);
-        setStatusTextAnimated(vis.text, '');
+        setStatusTextAnimated(t(vis.text), '');
       }
     })();
   }

@@ -147,7 +147,7 @@
     function fmtMm(v){
       const n = Number(v);
       if (!Number.isFinite(n)) return '– mm';
-      return n.toFixed(2) + ' mm';
+      return i18n.num(n, 2) + ' mm';
     }
 
     function isRespoolerProFromState(st){
@@ -358,7 +358,7 @@
 
     function updateAngleText(){
       const v = (calSide === 'L') ? angleL : angleR;
-      if (servoAngleText) servoAngleText.textContent = `Angle: ${Math.round(v)}°`;
+      if (servoAngleText) servoAngleText.textContent = t('Angle: {angle}°', { angle: Math.round(v) });
     }
 
     function commitAngle(){
@@ -471,8 +471,8 @@
       // (variant, not connection), sensor sensitivity and resume from firmware 1.3.3.
       if (servoSettingsGroup) servoSettingsGroup.hidden = !isRespoolerProFromState(st);
       resTip?.setAttribute('aria-label', isRespoolerProFromState(st)
-        ? 'If the power fails while respooling, the progress and servo position are kept.'
-        : 'If the power fails while respooling, the progress is kept.');
+        ? t('If the power fails while respooling, the progress and servo position are kept.')
+        : t('If the power fails while respooling, the progress is kept.'));
       if (filTRow) filTRow.hidden = !supportsFirmware133Settings(st.fw);
       if (resRow) resRow.hidden = !supportsFirmware133Settings(st.fw);
     }

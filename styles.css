@@ -668,6 +668,9 @@ html.not-sup-open .page-content {
 #browserNotSupportedOverlay .not-sup-title {
   margin: 0 0 12px;
 }
+#browserNotSupportedOverlay .not-sup-title-short {
+  display: none;
+}
 #browserNotSupportedOverlay .not-sup-desc {
   max-width: 480px;
   margin: 0 auto;
@@ -719,9 +722,12 @@ html.not-sup-open .page-content {
   #browserNotSupportedOverlay .not-sup-actions > .lts-btn {
     width: 100%;
   }
-  /* Only "Not Supported" fits on one line */
-  #browserNotSupportedOverlay .not-sup-title-browser {
+  /* Only the short title fits on one line */
+  #browserNotSupportedOverlay .not-sup-title-full {
     display: none;
+  }
+  #browserNotSupportedOverlay .not-sup-title-short {
+    display: inline;
   }
 }
 

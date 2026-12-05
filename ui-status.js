@@ -72,7 +72,7 @@
     if (name === 'lts cb') return 'Control Board';
     if (name === 'ctrboard v3') return 'Control Board V3';
 
-    return raw ? `Unknown (${raw})` : 'Unknown';
+    return raw ? t('Unknown ({raw})', { raw }) : t('Unknown');
   }
 
   function mapRespoolerVersion(s){
@@ -83,7 +83,7 @@
     if (!did || !raw) return 'Respooler V4';
     if (v === 'PRO') return 'Respooler Pro';
     if (v === 'STD') return 'Respooler V4';
-    return 'Unknown';
+    return t('Unknown');
   }
 
   function coerceBool(v){
@@ -128,17 +128,17 @@
       ? st.connected
       : (window.webble?.getState?.().connected === true);
 
-    if (!isConn) return 'Not Connected';
+    if (!isConn) return t('Not Connected');
 
     // Connected to Board: never show "—" or "-"
-    if (!haveFreshStatusThisConnection) return 'Not Connected';
+    if (!haveFreshStatusThisConnection) return t('Not Connected');
 
     const ok = getWifiOk(st);
-    if (ok === true) return 'Connected';
-    if (ok === false) return 'Not Connected';
+    if (ok === true) return t('Connected');
+    if (ok === false) return t('Not Connected');
 
     // Missing/unknown wifi fields on connected boards => show Not connected (never "—")
-    return 'Not Connected';
+    return t('Not Connected');
   }
 
 
@@ -238,9 +238,9 @@
     // - Board Firmware: Unknown
     // - Wifi status: Not Connected
     // - Respooler Variant: Respooler V4
-    if (infoBoard) infoBoard.textContent = 'Unknown';
-    if (infoFw) infoFw.textContent = 'Unknown';
-    if (infoWifi) infoWifi.textContent = 'Not Connected';
+    if (infoBoard) infoBoard.textContent = t('Unknown');
+    if (infoFw) infoFw.textContent = t('Unknown');
+    if (infoWifi) infoWifi.textContent = t('Not Connected');
     if (infoRespooler) infoRespooler.textContent = 'Respooler V4';
 
     // Hide variant quick-switch button while disconnected
@@ -292,9 +292,9 @@
   const variantSaveBtn       = document.getElementById('variantSaveBtn');
 
   const VARIANT_DESC_AUTO =
-    'Your Board reported an unknown Respooler variant. Please select the correct one and press Save.';
+    t('Your Board reported an unknown Respooler variant. Please select the correct one and press Save.');
   const VARIANT_DESC_MANUAL =
-    'Select the Respooler variant that this Board is connected to.';
+    t('Select the Respooler variant that this Board is connected to.');
 
   let variantModalWasShownThisConnection = false;
   let variantModalAutoOpen = false;
@@ -411,7 +411,7 @@
     lastWifiSsidRenderKey = key;
 
     const count = listRaw.length;
-    wifiSsid.innerHTML = '<option value="" ' + (keep ? '' : 'selected') + '>Select (' + count + ')</option>';
+    wifiSsid.innerHTML = '<option value="" ' + (keep ? '' : 'selected') + '>' + t('Select ({count})', { count }) + '</option>';
     list.forEach(v => {
       const opt = document.createElement('option');
       opt.value = v;
@@ -425,7 +425,7 @@
     try {
       const isConn = !!(s && s.connected);
 
-      if (pillConnSub) pillConnSub.textContent = isConn ? 'Connected' : 'Disconnected';
+      if (pillConnSub) pillConnSub.textContent = isConn ? t('Connected') : t('Disconnected');
       if (pillConnIcon) {
         pillConnIcon.src = isConn
           ? 'antenna.png'
@@ -438,7 +438,7 @@
       else if (s && typeof s.HAS_FIL === 'boolean') has = s.HAS_FIL;
       if (!isConn) has = false;
 
-      if (pillFilSub) pillFilSub.textContent = (has === true) ? 'Detected' : 'Not Detected';
+      if (pillFilSub) pillFilSub.textContent = (has === true) ? t('Detected') : t('Not Detected');
       if (pillFilIcon) pillFilIcon.src = (has === true)
         ? 'checkmark.png'
         : (isDarkMode ? 'xmark-dark.png' : 'xmark.png');
@@ -653,12 +653,12 @@
           // While connected but firmware has not been reported yet, keep a stable placeholder.
           // Use the same injected row structure as other states (avoids Safari layout quirks with text nodes).
           const { row, left } = ensureRow();
-          left.textContent = 'Unknown';
+          left.textContent = t('Unknown');
           row.appendChild(left);
           infoFw.appendChild(row);
         } else if (!updateAvailable) {
           const { row, left } = ensureRow();
-          left.textContent = `${cur} (up to date)`;
+          left.textContent = t('{version} (up to date)', { version: cur });
           row.appendChild(left);
           infoFw.appendChild(row);
         } else {
@@ -668,16 +668,16 @@
           const btn = ensureBtn();
 
           if (isUpdating) {
-            btn.textContent = 'Updating...';
+            btn.textContent = t('Updating...');
             btn.disabled = true;
           } else if (otaOk === false && otaUserInitiatedThisConnection) {
-            btn.textContent = 'Update failed!';
+            btn.textContent = t('Update failed!');
             btn.disabled = false;
           } else if (wifiOk !== true) {
-            btn.textContent = 'Update available, no Wi‑Fi';
+            btn.textContent = t('Update available, no Wi‑Fi');
             btn.disabled = true;
           } else {
-            btn.textContent = `Update to ${latest}`;
+            btn.textContent = t('Update to {version}', { version: latest });
             btn.disabled = false;
           }
 
@@ -691,7 +691,7 @@
     if (infoWifi) {
       const wifiText = mapWifiStatus(st);
       const wifiOk = haveFreshStatusThisConnection ? getWifiOk(st) : null;
-      const btnLabel = (wifiOk === true) ? 'Change' : 'Connect';
+      const btnLabel = (wifiOk === true) ? t('Change') : t('Connect');
 
       const key = [
         wifiText || '',
@@ -883,12 +883,12 @@
           wifiModalLastScanning = true;
           wifiModalConnectStartedAt = 0;
           clearWifiModalSuccessTimer();
-          setWifiStatusText('Scanning...');
+          setWifiStatusText(t('Scanning...'));
           refreshWifiConnectEnabled();
           await window.webble.wifiScan();
         } catch(e) {
           wifiModalPhase = 'idle';
-          setWifiStatusText('Ready for connection');
+          setWifiStatusText(t('Ready for connection'));
           wifiModalLastScanning = false;
           refreshWifiConnectEnabled();
           console.error(e);
@@ -903,7 +903,7 @@
         wifiModalPhase = 'ready';
         wifiModalPendingSSID = ssid;
         clearWifiModalSuccessTimer();
-        try { setWifiStatusText('Ready for connection'); } catch(_) {}
+        try { setWifiStatusText(t('Ready for connection')); } catch(_) {}
         refreshWifiConnectEnabled();
       });
     }
@@ -918,21 +918,21 @@
       wifiSendBtn.addEventListener('click', async () => {
         const ssid = String(wifiSsid?.value || '');
         const pass = String(wifiPass?.value || '');
-        if (!ssid) { setWifiStatusText('Ready for connection'); refreshWifiConnectEnabled(); return; }
-        if (!pass) { setWifiStatusText('Ready for connection'); refreshWifiConnectEnabled(); return; }
+        if (!ssid) { setWifiStatusText(t('Ready for connection')); refreshWifiConnectEnabled(); return; }
+        if (!pass) { setWifiStatusText(t('Ready for connection')); refreshWifiConnectEnabled(); return; }
         try {
           wifiModalPhase = 'connecting';
           wifiModalConnectStartedAt = Date.now();
           wifiModalPendingSSID = ssid;
           clearWifiModalSuccessTimer();
-          setWifiStatusText('Connecting...');
+          setWifiStatusText(t('Connecting...'));
           refreshWifiConnectEnabled();
           await window.webble.sendWiFiSSID(ssid);
           await window.webble.sendWiFiPassword(pass);
           await window.webble.wifiConnect();
         } catch(e) {
           wifiModalPhase = 'idle';
-          setWifiStatusText('Ready for connection');
+          setWifiStatusText(t('Ready for connection'));
           refreshWifiConnectEnabled();
           console.error(e);
         }
@@ -959,11 +959,11 @@
         if (w?.connected === true) {
           wifiModalPhase = 'connected';
           wifiModalLastConnectedSSID = String(w?.ssid || '');
-          const ssidText = wifiModalLastConnectedSSID ? `Connected to "${wifiModalLastConnectedSSID}"` : 'Connected successfully!';
+          const ssidText = wifiModalLastConnectedSSID ? t('Connected to "{ssid}"', { ssid: wifiModalLastConnectedSSID }) : t('Connected successfully!');
           setWifiStatusText(ssidText);
         } else {
           wifiModalPhase = 'idle';
-          setWifiStatusText('Ready for connection');
+          setWifiStatusText(t('Ready for connection'));
         }
       } catch(_) {}
     } catch(_) {}
@@ -1092,7 +1092,7 @@
           wifiModalWasScanning = true;
           wifiModalPhase = 'scanning';
           clearWifiModalSuccessTimer();
-          setWifiStatusText('Scanning...');
+          setWifiStatusText(t('Scanning...'));
         } else {
           if (wifiModalWasScanning) {
             wifiModalWasScanning = false;
@@ -1100,10 +1100,10 @@
               const picked = String(wifiSsid?.value || '');
               if (picked) {
                 wifiModalPhase = 'ready';
-                setWifiStatusText('Ready for connection');
+                setWifiStatusText(t('Ready for connection'));
               } else {
                 wifiModalPhase = 'idle';
-                setWifiStatusText('Ready for connection');
+                setWifiStatusText(t('Ready for connection'));
               }
             }
           }
@@ -1117,7 +1117,7 @@
             : (hasLast ? !!s.wifiLastResult : null);
 
           if (wifiModalPhase === 'connecting' && !definitive) {
-            setWifiStatusText('Connecting...');
+            setWifiStatusText(t('Connecting...'));
           } else if (definitive && ok === true) {
             const ssidNow = getWifiSSIDFromStatus(s);
             const wasConnecting = (wifiModalPhase === 'connecting');
@@ -1126,25 +1126,25 @@
             clearWifiModalSuccessTimer();
 
             if (wasConnecting) {
-              setWifiStatusText('Connected successfully!');
+              setWifiStatusText(t('Connected successfully!'));
               wifiModalSuccessTimer = setTimeout(() => {
                 wifiModalSuccessTimer = 0;
                 const ss = wifiModalLastConnectedSSID || '';
-                setWifiStatusText(ss ? `Connected to "${ss}"` : 'Connected successfully!');
+                setWifiStatusText(ss ? t('Connected to "{ssid}"', { ssid: ss }) : t('Connected successfully!'));
               }, 1200);
             } else {
               const ss = wifiModalLastConnectedSSID || '';
-              setWifiStatusText(ss ? `Connected to "${ss}"` : 'Connected successfully!');
+              setWifiStatusText(ss ? t('Connected to "{ssid}"', { ssid: ss }) : t('Connected successfully!'));
             }
           } else if (definitive && ok === false) {
             if (wifiModalPhase === 'connecting' || isRecentConnectAttempt()) {
               wifiModalPhase = 'failed';
               clearWifiModalSuccessTimer();
-              setWifiStatusText('Connection failed!');
+              setWifiStatusText(t('Connection failed!'));
             } else {
               const picked = String(wifiSsid?.value || '');
               wifiModalPhase = picked ? 'ready' : 'idle';
-              setWifiStatusText('Ready for connection');
+              setWifiStatusText(t('Ready for connection'));
             }
           } else {
             const ssidNow = getWifiSSIDFromStatus(s);
@@ -1154,12 +1154,12 @@
               const ss = wifiModalLastConnectedSSID || getWifiSSIDFromStatus(s) || '';
               if (ss) wifiModalLastConnectedSSID = ss;
               wifiModalPhase = 'connected';
-              setWifiStatusText(ss ? `Connected to "${ss}"` : 'Connected successfully!');
+              setWifiStatusText(ss ? t('Connected to "{ssid}"', { ssid: ss }) : t('Connected successfully!'));
             } else if (wifiModalLastConnectedSSID && wifiModalPhase === 'connected') {
-              setWifiStatusText(`Connected to "${wifiModalLastConnectedSSID}"`);
+              setWifiStatusText(t('Connected to "{ssid}"', { ssid: wifiModalLastConnectedSSID }));
             } else {
               if (wifiModalPhase !== 'ready') wifiModalPhase = 'idle';
-              setWifiStatusText('Ready for connection');
+              setWifiStatusText(t('Ready for connection'));
             }
           }
         }

@@ -84,7 +84,7 @@
   const sendSet = (k,v)=>writePacket({SET:{[k]:v}});
 
   async function connect(){
-    if(!('bluetooth' in navigator)) throw new Error('WebBluetooth wird nicht unterstützt.');
+    if(!('bluetooth' in navigator)) throw new Error(t('Web Bluetooth is not supported.'));
     if (state.__connecting) return; state.__connecting = true;
     let device;
     try {
