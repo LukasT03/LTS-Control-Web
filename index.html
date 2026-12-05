@@ -456,7 +456,9 @@
         if (haveLook && notSup) {
           haveLook.addEventListener('click', () => {
             // Same behavior as the initial fade overlay: fade out, then remove.
+            // The page fades back in at the same time.
             notSup.style.opacity = '0';
+            document.documentElement.classList.remove('not-sup-open');
             setTimeout(() => {
               try { notSup.remove(); } catch (_) { notSup.style.display = 'none'; }
               // Allow scrolling again once the overlay is dismissed.
@@ -482,6 +484,9 @@
           }
 
           setNoScroll(true);
+          // Fade the page itself rather than covering it, so nothing shows
+          // through when Safari moves the fixed overlay during pinch-zoom.
+          document.documentElement.classList.add("not-sup-open");
           notSup.style.display = "flex";
           notSup.style.opacity = "1";
         }

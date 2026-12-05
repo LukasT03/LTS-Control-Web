@@ -642,11 +642,17 @@ button.info-wifi-btn {
   overflow: auto;
   -webkit-overflow-scrolling: touch;
   text-align: center;
-  background: rgb(var(--bg) / 0.96);
-  /* Covers the edges while Safari bounces back from pinch-zooming out */
-  box-shadow: 0 0 0 100vmax rgb(var(--bg) / 0.96);
   opacity: 1;
   transition: opacity 0.35s ease-out;
+}
+/* The page behind the overlay is faded instead of covered: Safari moves fixed
+   elements late while pinch-zooming, and a covering background would briefly
+   reveal the page at full strength. 0.04 looks the same as a 0.96 cover. */
+.page-content {
+  transition: opacity 0.35s ease-out;
+}
+html.not-sup-open .page-content {
+  opacity: 0.04;
 }
 #browserNotSupportedOverlay .not-sup-box {
   width: 100%;
